@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Даалгаврын нэгдсэн сан</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh; margin: 0; display: flex; justify-content: center; align-items: center;
+        }
+        .container {
+            background: white; padding: 2rem; border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2); width: 100%; max-width: 400px; text-align: center;
+        }
+        #status { font-size: 0.8rem; color: #764ba2; margin-bottom: 1rem; font-weight: bold; }
+        ul { list-style: none; padding: 0; max-height: 300px; overflow-y: auto; text-align: left; }
+        li {
+            background: #f8f9fa; margin-bottom: 10px; padding: 12px;
+            border-radius: 10px; display: flex; justify-content: space-between; border-left: 4px solid #667eea;
+        }
+        .btn-add {
+            background: #667eea; color: white; border: none; padding: 12px;
+            border-radius: 30px; width: 100%; font-weight: bold; cursor: pointer; margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Даалгаврын сан</h2>
+    <div id="status">Уншиж байна...</div>
+    <ul id="task-list"></ul>
+    <button class="btn-add" onclick="addNewTask()">+ Даалгавар нэмэх</button>
+</div>
+
+<script>
+    // ЧИНИЙ ХАМГИЙН СҮҮЛД ЯВУУЛСАН ЛИНК
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyAm6Jm2gxtkqh2iEL98_Tqrr3lWYxYvwR9-kJOk-iuuvoIynBzUw57coXyYukjo-qQ/exec";
+
+    async function loadTasks() {
+        try {
+            document.getElementById('status').innerText = "Шинэчилж байна...";
+            const response = await fetch(SCRIPT_URL);
+            const data = await response.json();
+            const list = document.getElementById('task-list');
+            list.innerHTML = "";
+            data.forEach(task => {
+                list.innerHTML += `<li><span>📌 ${task.text}</span> ${task.link ? `<a href="${task.link}" target="_blank">🔗</a>` : ''}</li>`;
+            });
+            document.getElementById('status').innerText = "Амжилттай холбогдлоо";
+        } catch (e) {
+            document.getElementById('status').innerText = "Алдаа: Линк эсвэл Эрх буруу байна!";
+        }
+    }
+
+    async function addNewTask() {
+        const text = prompt("Даалгавар:");
+        if (!text) return;
+        const link = prompt("Линк (байхгүй бол хоосон орхи):") || "";
+        document.getElementById('status').innerText = "Хадгалж байна...";
+        await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ text, link }) });
+        loadTasks();
+    }
+
+    window.onload = loadTasks;
+</script>
+</body>
+</html>
